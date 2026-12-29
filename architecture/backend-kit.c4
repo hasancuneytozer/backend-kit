@@ -1,0 +1,194 @@
+specification {
+  element system
+  element component
+  tag current
+  tag planned
+  tag structural
+}
+
+model {
+  backendKit = system '@agent-observatory/backend-kit · v0.1.0' {
+    #structural
+    description 'HTTP yardımcıları ve isteğe bağlı özellik kabulü. Kaynak: package.json, src/index.ts'
+    featureAcceptance = component 'Mevcut · Özellik kabulü' {
+      #current
+      metadata { status 'Mevcut'; owner 'Backend Kit'; layer 'evidence'; environment 'local'; sourceMatch 'file' }
+      description 'Ortak karar ve yerel dosya kanıtı. Otomatik yayın yetkisi vermez. Kaynak: src/feature-core.mjs, src/feature-acceptance.mjs'
+    }
+
+    readBoundedBytes = component 'Mevcut · readBoundedBytes' {
+      #current
+      metadata { status 'Mevcut'; owner 'Backend Kit'; layer 'http'; environment 'local'; sourceMatch 'file' }
+      description 'Web byte stream veya async iterable girdisini Uint8Array olarak okur. Beyan edilen ve okunan baytları maxBytes ile sınırlar; taşmada payload_too_large, AbortSignal ile aborted üretir. Fetch yanıtları için ek readBoundedResponseBytes girişi Content-Length ipucunu yorumlar ve erken retlerde gövdeyi iptal eder. İptal best effort; JSON, şema ve HTTP hata politikası tüketicide kalır. Kaynak: src/index.ts, test/index.test.js, test/response.test.js'
+    }
+    publicErrors = component 'Mevcut · BackendKitError / toPublicError' {
+      #current
+      metadata { status 'Mevcut'; owner 'Backend Kit'; layer 'http'; environment 'local'; sourceMatch 'file' }
+      description 'Yalnız BackendKitError kodu tüketicinin izinli eşlemesinde bulunursa onaylı code, message, retryable ve status döner; gerisi sabit internal_error / 500 olarak maskelenir. HTTP biçimi, hata kataloğu, loglama ve alan hatalarının anlamı tüketicide kalır. Kaynak: src/index.ts, test/index.test.js'
+    }
+    healthSnapshot = component 'Mevcut · healthSnapshot' {
+      #current
+      metadata { status 'Mevcut'; owner 'Backend Kit'; layer 'health'; environment 'local'; sourceMatch 'file' }
+      description 'Tüketicinin verdiği sonuçları koruyarak ok, degraded (yalnız isteğe bağlı başarısızlık) veya error (zorunlu başarısızlık) hesaplar. Probe çalıştırmaz; /health, /ready, bağımlılık seçimi ve HTTP kodu tüketiciye aittir. Kaynak: src/index.ts, test/index.test.js'
+    }
+    readIntSetting = component 'Mevcut · readIntSetting' {
+      #current
+      metadata { status 'Mevcut'; owner 'Backend Kit'; layer 'config'; environment 'local'; sourceMatch 'file' }
+      description 'Eksik veya boş girdide varsayılanı uygular, güvenli tamsayı ve min/max sınırlarını denetler; geçersiz giriş veya seçenek config_error üretir. Ortamı kendisi okumaz. Modellenen tüketici kodlarında çağrı yoktur. Kaynak: src/index.ts, test/index.test.js'
+    }
+  }
+
+  sharedUi = system '@agent-observatory/shared-ui · v0.1.0' {
+    #structural
+    description 'Vue 3.4+ eş bağımlılığı olan kardeş paket. Backend Kit bağımlılığı yoktur. Uygulama eylemleri, durum eşlemesi ve metrik kaynağı tüketicide kalır. Kaynak: ../shared-ui/package.json, ../shared-ui/src/index.ts'
+
+    button = component 'Mevcut · Button' {
+      #current
+      metadata { status 'Mevcut'; owner 'Shared UI'; layer 'ui'; environment 'local'; sourceMatch 'file' }
+      description 'Yerel button öğesi; type, variant, disabled ve varsayılan içerik slotu sunar. Eylem, izin ve ne zaman devre dışı kalacağı tüketicinin kararıdır. Kaynak: ../shared-ui/src/components/Button.vue'
+    }
+    statusBadge = component 'Mevcut · StatusBadge' {
+      #current
+      metadata { status 'Mevcut'; owner 'Shared UI'; layer 'ui'; environment 'local'; sourceMatch 'file' }
+      description 'Durum adını renkten bağımsız gösterir; açıklama text veya varsayılan slottan gelir. Alan durumlarını görünüm türüne tüketici eşler. Kaynak: ../shared-ui/src/components/StatusBadge.vue'
+    }
+    progress = component 'Mevcut · Progress' {
+      #current
+      metadata { status 'Mevcut'; owner 'Shared UI'; layer 'ui'; environment 'local'; sourceMatch 'file' }
+      description 'Erişilebilir label ister; sonlu yüzdeyi 0–100 aralığında gösterir, null veya sonlu olmayan değer belirsizdir. İlerlemeyi hesaplamaz. Kaynak: ../shared-ui/src/components/Progress.vue'
+    }
+    metric = component 'Mevcut · Metric' {
+      #current
+      metadata { status 'Mevcut'; owner 'Shared UI'; layer 'ui'; environment 'local'; sourceMatch 'file' }
+      description 'Etiket, değer, birim ve ipucu sunar; null veya eksik değer ölçülmedi olarak görünür. Veri toplamaz. Kaynak: ../shared-ui/src/components/Metric.vue'
+    }
+    theme = component 'Mevcut · style.css / --sui-* teması' {
+      #current
+      metadata { status 'Mevcut'; owner 'Shared UI'; layer 'ui'; environment 'local'; sourceMatch 'file' }
+      description 'Varsayılan yüzey, metin, kenarlık, vurgu, odak, durum, boşluk ve yarıçap tokenlarını sağlar. Tüketici uygulama veya kapsayıcıda tokenları geçersiz kılabilir. Kaynak: ../shared-ui/src/style.css, ../shared-ui/src/index.ts'
+    }
+  }
+
+  observatory = system 'Agent Observatory' {
+    #structural
+    featureReview = component 'Mevcut · Salt okunur özellik incelemesi' {
+      #current
+      metadata { status 'Mevcut'; owner 'Agent Observatory'; layer 'evidence'; environment 'local'; sourceMatch 'file' }
+      description 'Aday, dizin ve kanıt doğrulama komutu. Kaynak: ../agent-observatory/scripts/feature-review.mjs'
+    }
+    bridge = component 'Mevcut · Bridge HTTP' {
+      #current
+      metadata { status 'Mevcut'; owner 'Agent Observatory'; layer 'http'; environment 'local'; sourceMatch 'file' }
+      description '1 MiB istek limiti, abort ve JSON nesnesi doğrulaması Bridge’e aittir. BODY_ERRORS beklenen 400/413 yanıtlarını, Bridge 5xx için request_failed biçimini belirler. /health kendi runtime bilgisini döner; /ready store varlığını 200/503 olarak sunar. Kaynak: ../agent-observatory/server/index.mjs'
+    }
+    libraryMcp = component 'Mevcut · Library MCP / capability_search' {
+      #current
+      metadata { status 'Mevcut'; owner 'Agent Observatory'; layer 'integration'; environment 'local'; sourceMatch 'file' }
+      description 'Dış capability_search yanıtını sınırlı okur; hedef, iptal sinyali, ayrıştırma ve hata davranışı Library MCP’ye aittir. Kaynak: ../agent-observatory/server/library-mcp.mjs'
+    }
+    localModelLab = component 'Mevcut · LocalModelLab' {
+      #current
+      metadata { status 'Mevcut'; owner 'Agent Observatory'; layer 'ui'; environment 'local'; sourceMatch 'file' }
+      description 'Yerel servis Başlat/Durdur, durum, değerlendirme ilerlemesi ve ortalama süre sunumu için dört Shared UI bileşeni ile stili kullanır. Servis eylemleri, sahiplik, durum ve metrik hesabı bu ekrandadır. Kaynak: ../agent-observatory/src/components/LocalModelLab.vue'
+    }
+    graphViews = component 'Mevcut · LikeC4 ve İş Akışı grafikleri' {
+      #current
+      metadata { status 'Mevcut'; owner 'Agent Observatory'; layer 'ui'; environment 'local'; sourceMatch 'file' }
+      description 'AO, Vue Flow üzerinde #node-likec4 / #edge-likec4 ile #node-task / #node-reference slotlarını, Handle ve Background/Controls/MiniMap bileşimini kendisi kullanır. Bunlar Shared UI exportları değildir. Seçim, veri, yerleşim ve İş Akışı anlamı AO’da kalır. Kaynak: ../agent-observatory/src/components/LikeC4Graph.vue, ../agent-observatory/src/components/LikeC4Node.vue, ../agent-observatory/src/components/WorkProgressGraph.vue, ../agent-observatory/src/components/WorkProgressTaskNode.vue'
+    }
+  }
+
+  capabilityRuntime = system 'Capability Runtime' {
+    #structural
+    http = component 'Mevcut · Runtime HTTP' {
+      #current
+      metadata { status 'Mevcut'; owner 'Capability Runtime'; layer 'http'; environment 'local'; sourceMatch 'file' }
+      description '1.000.000 bayt istek limiti, JSON ayrıştırma ve sürümlü hata sözleşmesi Runtime’a aittir. /health runtime ve servis bilgisi verir; /ready SQLite SELECT 1 sonucunu 200/503 olarak sunar. Kaynak: ../capability-runtime/src/server.mjs'
+    }
+    labAdapters = component 'Mevcut · Lab adaptörleri' {
+      #current
+      metadata { status 'Mevcut'; owner 'Capability Runtime'; layer 'integration'; environment 'local'; sourceMatch 'file' }
+      description 'Yerel LLM adaptörü akış okumasını 64 KiB ile sınırlar; süre, çözümleme ve adaptör politikası Runtime’a aittir. Kaynak: ../capability-runtime/src/lab-adapters.mjs'
+    }
+    labUi = component 'Mevcut · Runtime Lab' {
+      #current
+      metadata { status 'Mevcut'; owner 'Capability Runtime'; layer 'ui'; environment 'local'; sourceMatch 'file' }
+      description 'Çalıştır/iptal, run durumu, ilerleme ve kaynak metriklerini dört Shared UI bileşeni ve stil ile sunar. API çağrıları, run modeli ve durum eşlemeleri Runtime’da kalır. Kaynak: ../capability-runtime/web/App.vue'
+    }
+  }
+
+  flowCandidates = system 'Shared UI · Vue Flow adayları' {
+    #structural
+    description 'v0.1.0 sözleşmesi değildir. AO’nun mevcut grafikleri referans örnektir; yeni export veya bağımlılık kararı alınmış değildir.'
+
+    canvas = component 'Planlanan · Canvas / panel bileşimi' {
+      #planned
+      metadata { status 'Planlanan'; owner 'Shared UI adayı'; layer 'ui'; environment 'local' }
+      description 'Aday: varsayılan canvas içeriğinde Background, Controls, MiniMap ve isteğe bağlı Panel / araç içeriği için genişletme. Kabul: iki tüketici örneği farklı araçlar sunabilir; zoom, viewport, seçim ve tema politikası tüketicide kalır.'
+    }
+    nodeSlots = component 'Planlanan · node-<type> / Handle' {
+      #planned
+      metadata { status 'Planlanan'; owner 'Shared UI adayı'; layer 'ui'; environment 'local' }
+      description 'Aday: özel node renderer ve Handle bileşimi; gerekirse türden bağımsız başlık/içerik/eylem slotları. Kabul: LikeC4 düğümü ile iş akışı düğümü kendi verisini, portlarını, eylemlerini ve erişilebilir adlarını verir; ortak paket görev veya mimari tiplerini bilmez.'
+    }
+    edgeSlots = component 'Planlanan · edge-<type> / connection-line' {
+      #planned
+      metadata { status 'Planlanan'; owner 'Shared UI adayı'; layer 'ui'; environment 'local' }
+      description 'Aday: özel edge renderer, etiket ve düzenlenebilir bir tüketici gerek görürse connection-line slotu. Kabul: salt okunur grafikte bağlama açılmaz; başka bir tüketici izin verdiğinde çizgi ve doğrulama onun kurallarıyla çalışır. Kenar anlamı ve bağlama izni ortak pakette bulunmaz.'
+    }
+  }
+
+  observatory.featureReview -> backendKit.featureAcceptance 'Aday ve kanıt kararı'
+  observatory.bridge -> backendKit.readBoundedBytes 'İstek gövdesi · 1 MiB'
+  observatory.bridge -> backendKit.publicErrors 'BODY_ERRORS ve güvenli 5xx varsayılanı'
+  observatory.bridge -> backendKit.healthSnapshot 'Store sonucu → /ready'
+  observatory.libraryMcp -> backendKit.readBoundedBytes 'Dış capability_search gövdesi · 1 MiB'
+  capabilityRuntime.http -> backendKit.readBoundedBytes 'İstek gövdesi · 1.000.000 bayt'
+  capabilityRuntime.http -> backendKit.publicErrors 'Beklenmeyen hata için güvenli 500'
+  capabilityRuntime.http -> backendKit.healthSnapshot 'Runtime ve SQLite sonuçları → /health ve /ready'
+  capabilityRuntime.labAdapters -> backendKit.readBoundedBytes 'Dış LLM akışı · 64 KiB'
+
+  observatory.localModelLab -> sharedUi.button 'Servis Başlat / Durdur'
+  observatory.localModelLab -> sharedUi.statusBadge 'Servis durumu'
+  observatory.localModelLab -> sharedUi.progress 'Belirsiz değerlendirme ilerlemesi'
+  observatory.localModelLab -> sharedUi.metric 'Ortalama yanıt süresi'
+  observatory.localModelLab -> sharedUi.theme 'Ortak CSS içe aktarımı'
+  capabilityRuntime.labUi -> sharedUi.button 'Çalıştır / iptal'
+  capabilityRuntime.labUi -> sharedUi.statusBadge 'Run durumu'
+  capabilityRuntime.labUi -> sharedUi.progress 'Run ilerlemesi'
+  capabilityRuntime.labUi -> sharedUi.metric 'Kaynak ve süre metrikleri'
+  capabilityRuntime.labUi -> sharedUi.theme 'Ortak CSS içe aktarımı'
+
+  flowCandidates.canvas -> flowCandidates.nodeSlots 'Aday · tüketici node renderer sağlar'
+  flowCandidates.canvas -> flowCandidates.edgeSlots 'Aday · tüketici edge renderer sağlar'
+}
+
+views {
+  view index {
+    title 'Mevcut · v0.1 paketleri ve tüketicileri'
+    description 'Oklar kaynak kodda görülen paket kullanımını temsil eder; Backend Kit ve Shared UI arasında bir bağımlılık yoktur.'
+    include observatory, capabilityRuntime, backendKit, sharedUi
+    autoLayout LeftRight
+  }
+
+  view backendCurrent {
+    title 'Mevcut · Backend Kit HTTP, hata ve sağlık sınırları'
+    description 'Ortak yardımcılar bayt sınırı, güvenli hata eşleme, sağlık özeti ve tamsayı ayarı sağlar. HTTP ve proje politikası tüketicide kalır.'
+    include backendKit.*, observatory.featureReview, observatory.bridge, observatory.libraryMcp, capabilityRuntime.http, capabilityRuntime.labAdapters
+    autoLayout LeftRight
+  }
+
+  view uiCurrent {
+    title 'Mevcut · Shared UI bileşenleri, tema ve tüketiciler'
+    description 'AO grafikleri karşılaştırma için gösterilir: Vue Flow slotları tüketicide, dört bileşen ve --sui-* teması Shared UI’dadır.'
+    include sharedUi.*, observatory.localModelLab, observatory.graphViews, capabilityRuntime.labUi
+    autoLayout LeftRight
+  }
+
+  view roadmap {
+    title 'Planlanan · Vue Flow slot ve genişletme adayları'
+    description 'Yalnız adaylar. AO’daki mevcut kullanım uiCurrent görünümündedir. Veri, iş akışı, yetki ve etkileşim kararları tüketicide kalır.'
+    include flowCandidates.*
+    autoLayout LeftRight
+  }
+}
